@@ -4,11 +4,6 @@ metadata:
   name: clusters.azure.platformref.upbound.io
 spec:
   scope: Namespaced
-  # We require Foreground Deletion for cases where XRs are generated without a Claim, like in XServices.
-  # In such situations, XService is deleted right away,
-  # taking the Usage and AKS with it,
-  # which causes issues for Release.helm's deletion process.
-  defaultCompositeDeletePolicy: Foreground
   group: azure.platformref.upbound.io
   names:
     kind: Cluster
