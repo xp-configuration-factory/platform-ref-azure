@@ -7,3 +7,6 @@ spec:
   parameters:
     id: ref-azure-network-from-xr
     region: westus
+    databaseSubnets:
+      - addressRange: 10.0.2.0/24
+        serviceType: postgres

@@ -10,15 +10,13 @@ spec:
         dbengine: postgres
   parameters:
     region: westus
-    storageGB: 5 #Minimum value is 5
-    version: "11"
+    storageGB: 32 #Minimum value is 32 for PostgreSQL
+    version: "16"
     passwordSecretRef:
       name: psqlsecret
       key: password
     networkRef:
-      id: platform-ref-azure-cluster #This field must match the cluster XR spec.parameters.id
-  writeConnectionSecretToRef:
-    name: platform-ref-azure-cluster-db-conn-postgresql #Must be unique for each instance
+      id: ref-azure-network-from-xr #This field must match spec.parameters.id of the Network in network-xr.yaml; a Cluster's network has no subnet for PostgreSQL
 ---
 apiVersion: v1
 data:

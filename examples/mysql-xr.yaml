@@ -11,14 +11,12 @@ spec:
   parameters:
     region: westus
     storageGB: 20 #Minimum value is 20 for MySQL
-    version: "8.0"
+    version: "8.0.21"
     passwordSecretRef:
       name: mysqlsecret
       key: password
     networkRef:
       id: platform-ref-azure-cluster #This field must match the cluster XR spec.parameters.id
-  writeConnectionSecretToRef:
-    name: platform-ref-azure-cluster-db-conn-mysql #Must be unique for each instance
 ---
 apiVersion: v1
 data:
