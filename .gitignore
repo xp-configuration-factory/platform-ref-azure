@@ -8,3 +8,4 @@
 kubeconfig
 crossplane-azure-provider-key.json
 .up
+functions/cluster/cluster
