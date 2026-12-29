@@ -17,6 +17,22 @@ spec:
     - name: v1alpha1
       served: true
       referenceable: true
+      additionalPrinterColumns:
+        - name: ID
+          type: string
+          description: The ID that other objects use to refer to this Cluster.
+          jsonPath: .spec.parameters.id
+        - name: Region
+          type: string
+          jsonPath: .spec.parameters.region
+        - name: Version
+          type: string
+          description: Kubernetes version of the Cluster.
+          jsonPath: .spec.parameters.version
+        - name: Nodes
+          type: integer
+          description: Number of nodes asked for. 0 counts as 1.
+          jsonPath: .spec.parameters.nodes.count
       schema:
         openAPIV3Schema:
           type: object
