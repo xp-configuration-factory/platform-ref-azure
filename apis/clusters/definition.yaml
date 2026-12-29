@@ -65,10 +65,10 @@ spec:
                       properties:
                         count:
                           type: integer
-                          description: Desired node count, from 1 to 100.
+                          description: Number of nodes in the cluster. 0 counts as 1.
                         instanceType:
                           type: string
-                          description: instance types associated with the Node Group.
+                          description: Azure VM size of the nodes, for example Standard_B2s.
                           default: Standard_B2s
                       required:
                         - count
@@ -119,6 +119,7 @@ spec:
                       type: object
                       properties:
                         git:
+                          description: The Git repository that Flux syncs to the new cluster.
                           type: object
                           properties:
                             interval:
@@ -140,6 +141,11 @@ spec:
                               pattern: ^(http|https|ssh)://.*$
                               type: string
                             path:
+                              description: Directory in the Git repository that Flux applies to the
+                                cluster, from the root of the repository. The default is the root
+                                itself. It must hold plain Kubernetes manifests, not Crossplane
+                                resources, because the AKS cluster has no Crossplane. The Cluster
+                                becomes ready only once Flux has applied the directory.
                               type: string
                               default: "/"
                             ref:
