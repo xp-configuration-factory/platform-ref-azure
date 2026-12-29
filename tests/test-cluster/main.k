@@ -104,6 +104,7 @@ _items = [
                         namespace: "default"
                     }
                     spec = {
+                        replayDeletion: True
                         by = {
                             apiVersion: "gitops.platform.upbound.io/v1alpha1"
                             kind: "Flux"
@@ -126,6 +127,7 @@ _items = [
                         namespace: "default"
                     }
                     spec = {
+                        replayDeletion: True
                         by = {
                             apiVersion: "observe.platform.upbound.io/v1alpha1"
                             kind: "Oss"
@@ -148,6 +150,7 @@ _items = [
                         namespace: "default"
                     }
                     spec = {
+                        replayDeletion: True
                         by = {
                             apiVersion: "helm.m.crossplane.io/v1beta1"
                             kind: "Release"

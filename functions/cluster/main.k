@@ -117,12 +117,14 @@ _items = [
         }
     },
 
-    # Usage resources for proper deletion ordering
+    # Usage resources for proper deletion ordering: they refuse the deletion of the AKS while something in it
+    # is in use. replayDeletion repeats a refused deletion as soon as the last Usage is gone.
     protectionv1beta1.Usage{
         metadata: _metadata("usage-aks-by-flux") | {
             namespace: oxr.metadata.namespace
         }
         spec: {
+            replayDeletion: True
             by: {
                 apiVersion: "gitops.platform.upbound.io/v1alpha1"
                 kind: "Flux"
@@ -144,6 +146,7 @@ _items = [
             namespace: oxr.metadata.namespace
         }
         spec: {
+            replayDeletion: True
             by: {
                 apiVersion: "observe.platform.upbound.io/v1alpha1"
                 kind: "Oss"
@@ -172,6 +175,7 @@ _items = [
             }
         }
         spec: {
+            replayDeletion: True
             by: {
                 apiVersion: "helm.m.crossplane.io/v1beta1"  # Namespaced helm API
                 kind: "Release"

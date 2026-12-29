@@ -103,8 +103,9 @@ _composed = lambda apiVersion: str, kind: str -> {str:} {
     })
 }
 
-# These keep the AKS until its users are deleted. The label is on the Release of an App that has it. The namespace is
-# the Cluster's: Crossplane puts every composed resource there, whatever the function sets.
+# These keep the AKS until its users are deleted, and then repeat a deletion that they refused. The label is on the
+# Release of an App that has it. The namespace is the Cluster's: Crossplane puts every composed resource there, whatever
+# the function sets.
 usages = lambda namespace: str -> [{str:}] {
     _users = {
         "usage-aks-by-flux" = _composed("gitops.platform.upbound.io/v1alpha1", "Flux")
@@ -122,10 +123,11 @@ usages = lambda namespace: str -> [{str:}] {
             apiVersion = "protection.crossplane.io/v1beta1"
             kind = "Usage"
             metadata = {namespace = namespace, **_metadata(usage)}
-            spec = {
+            spec = only({
+                replayDeletion = True
                 of = _composed("azure.platform.upbound.io/v1alpha1", "AKS")
                 by = user
-            }
+            })
         }
         for usage, user in _users
     ]
