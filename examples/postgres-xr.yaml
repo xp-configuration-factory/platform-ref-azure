@@ -17,6 +17,8 @@ spec:
       key: password
     networkRef:
       id: ref-azure-network-from-xr #This field must match spec.parameters.id of the Network in network-xr.yaml; a Cluster's network has no subnet for PostgreSQL
+  writeConnectionSecretToRef:
+    name: platform-ref-azure-cluster-db-conn-postgresql #Must be unique for each instance
 ---
 apiVersion: v1
 data:

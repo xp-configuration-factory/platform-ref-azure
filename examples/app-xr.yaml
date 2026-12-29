@@ -16,7 +16,5 @@ spec:
     providerConfigName: platform-ref-azure-cluster
     passwordSecretRef:
       namespace: default
-      # Replace this with the name of the database's connection Secret. The name is
-      # generated; once the SQLInstance of mysql-xr.yaml exists, this prints it:
-      #   kubectl get sqlinstance platform-ref-azure-cluster-db-mysql -n default -o jsonpath='{.spec.crossplane.resourceRefs[?(@.kind=="Secret")].name}'
+      # The name that mysql-xr.yaml sets in spec.writeConnectionSecretToRef.name
       name: platform-ref-azure-cluster-db-conn-mysql

@@ -17,6 +17,8 @@ spec:
       key: password
     networkRef:
       id: platform-ref-azure-cluster #This field must match the cluster XR spec.parameters.id
+  writeConnectionSecretToRef:
+    name: platform-ref-azure-cluster-db-conn-mysql #Must be unique for each instance
 ---
 apiVersion: v1
 data:
