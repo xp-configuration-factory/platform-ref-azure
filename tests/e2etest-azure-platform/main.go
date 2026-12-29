@@ -26,9 +26,7 @@ import (
 )
 
 const (
-	// The name and the id of the Cluster. The names of the Azure resources, those of the database included, derive from the
-	// id, so cleaning up after an aborted run relies on it.
-	clusterID      = "platform-ref-azure-e2e"
+	clusterName    = "platform-ref-azure-e2e"
 	databaseName   = "platform-ref-azure-cluster-db-mysql-e2e"
 	appName        = "platform-ref-azure-e2e-ghost"
 	namespace      = "default"
@@ -41,6 +39,12 @@ const (
 
 	// How to connect to the database: the SQLInstance writes it, the App reads it.
 	connectionSecret = "platform-ref-azure-e2e-db-conn-mysql"
+
+	// What the id of the Cluster starts with; newClusterID adds the rest. The names of the Azure resources, those of the
+	// database included, derive from the id. It differs on every run because the name of a MySQL server has to be unique
+	// across Azure: with a fixed id, a server that exists elsewhere, or a name that is still reserved, fails the test.
+	// What an aborted run leaves behind is found by this prefix; the resource group of the AKS nodes has MC_ before it.
+	clusterIDPrefix = "platform-ref-azure-e2e-"
 )
 
 func main() {
@@ -49,7 +53,12 @@ func main() {
 		fmt.Fprintf(os.Stderr, "generating the administrator's password: %v\n", err)
 		os.Exit(1)
 	}
-	out, err := yaml.Marshal(map[string]any{"items": []metav1alpha1.E2ETest{e2eTest(password)}})
+	clusterID, err := newClusterID()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "generating the Cluster's id: %v\n", err)
+		os.Exit(1)
+	}
+	out, err := yaml.Marshal(map[string]any{"items": []metav1alpha1.E2ETest{e2eTest(clusterID, password)}})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "encoding YAML: %v\n", err)
 		os.Exit(1)
@@ -57,11 +66,11 @@ func main() {
 	fmt.Print(string(out))
 }
 
-func e2eTest(password string) metav1alpha1.E2ETest {
+func e2eTest(clusterID, password string) metav1alpha1.E2ETest {
 	manifests := []metav1alpha1.E2ETestSpecManifestsItem{
-		toMap(cluster()),
-		toMap(database()),
-		toMap(app()),
+		toMap(cluster(clusterID)),
+		toMap(database(clusterID)),
+		toMap(app(clusterID)),
 	}
 	initResources := []metav1alpha1.E2ETestSpecInitResourcesItem{
 		toMap(azureProviderFamily()),
@@ -100,14 +109,14 @@ func e2eTest(password string) metav1alpha1.E2ETest {
 	}
 }
 
-func cluster() platformrefazurev1alpha1.Cluster {
+func cluster(id string) platformrefazurev1alpha1.Cluster {
 	return platformrefazurev1alpha1.Cluster{
 		APIVersion: ptr.To(platformrefazurev1alpha1.ClusterAPIVersionazurePlatformrefUpboundIoV1Alpha1),
 		Kind:       ptr.To(platformrefazurev1alpha1.ClusterKindCluster),
-		Metadata:   &metav1.ObjectMeta{Name: ptr.To(clusterID), Namespace: ptr.To(namespace)},
+		Metadata:   &metav1.ObjectMeta{Name: ptr.To(clusterName), Namespace: ptr.To(namespace)},
 		Spec: &platformrefazurev1alpha1.ClusterSpec{
 			Parameters: &platformrefazurev1alpha1.ClusterSpecParameters{
-				ID:                 ptr.To(clusterID),
+				ID:                 ptr.To(id),
 				Region:             ptr.To(region),
 				Version:            ptr.To[platformrefazurev1alpha1.ClusterSpecParametersVersion]("1.34"),
 				ManagementPolicies: &[]platformrefazurev1alpha1.ClusterSpecParametersManagementPoliciesItem{"*"},
@@ -138,8 +147,8 @@ func cluster() platformrefazurev1alpha1.Cluster {
 	}
 }
 
-// database is a MySQL server in the Cluster's network.
-func database() platformazurev1alpha1.SQLInstance {
+// database is a MySQL server in the network of the Cluster with this id.
+func database(clusterID string) platformazurev1alpha1.SQLInstance {
 	return platformazurev1alpha1.SQLInstance{
 		APIVersion: ptr.To(platformazurev1alpha1.SQLInstanceAPIVersionazurePlatformUpboundIoV1Alpha1),
 		Kind:       ptr.To(platformazurev1alpha1.SQLInstanceKindSQLInstance),
@@ -167,8 +176,8 @@ func database() platformazurev1alpha1.SQLInstance {
 	}
 }
 
-// app is a Ghost blog. Its label keeps the AKS cluster until its Helm release is uninstalled.
-func app() platformv1alpha1.App {
+// app is a Ghost blog in the Cluster with this id. Its label keeps the AKS cluster until its Helm release is uninstalled.
+func app(clusterID string) platformv1alpha1.App {
 	return platformv1alpha1.App{
 		APIVersion: ptr.To(platformv1alpha1.AppAPIVersionplatformUpboundIoV1Alpha1),
 		Kind:       ptr.To(platformv1alpha1.AppKindApp),
@@ -228,6 +237,16 @@ func azureProviderConfig() azurev1beta1.ProviderConfig {
 			SubscriptionID: ptr.To("038f2b7c-3265-43b8-8624-c9ad5da610a8"),
 		},
 	}
+}
+
+// newClusterID generates the id of the Cluster. AKS names the resource group of the nodes MC_<id>-rg_<id>-aks_<region>, and
+// Azure allows 80 characters there: with four random ones it has 76.
+func newClusterID() (string, error) {
+	random := make([]byte, 2)
+	if _, err := rand.Read(random); err != nil {
+		return "", err
+	}
+	return clusterIDPrefix + hex.EncodeToString(random), nil
 }
 
 // newPassword generates the administrator's password. Azure wants 8 to 128 characters of at least three kinds: the prefix has
