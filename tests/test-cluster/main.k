@@ -85,13 +85,13 @@ _items = [
                             }
                             source = {
                                 git = {
-                                    url: "https://github.com/upbound/platform-ref-azure/"
+                                    url: "https://github.com/upbound/configuration-gitops-flux"
                                     ref = {
                                         name: "refs/heads/main"
                                     }
                                     interval: "5m0s"
                                     timeout: "60s"
-                                    path: "/"
+                                    path: "./tests/fixtures/flux-sync"
                                 }
                             }
                         }

@@ -8,4 +8,5 @@ spec:
     source: Secret
     secretRef:
       name: azure-creds
+      namespace: default
       key: credentials
