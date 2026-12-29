@@ -160,9 +160,16 @@ _items = [
             }
         }
     },
+    # The Cluster's readiness doesn't wait for this one: a Usage isn't ready
+    # while its selector finds nothing, and there may never be a labeled Release.
     protectionv1beta1.Usage{
-        metadata: _metadata("usage-aks-by-arbitrary-labeled-release") | {
+        metadata: {
+            name: "usage-aks-by-arbitrary-labeled-release"
             namespace: oxr.metadata.namespace
+            annotations: {
+                "krm.kcl.dev/composition-resource-name": "usage-aks-by-arbitrary-labeled-release"
+                "krm.kcl.dev/ready": "True"
+            }
         }
         spec: {
             by: {

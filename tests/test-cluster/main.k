@@ -335,12 +335,21 @@ _observed = lambda resource: {str:}, ready: str -> {str:} {
     }
 }
 
-# With everything observed, the same is composed, and the Cluster is ready when its resources are. The message counts
-# those it waits for: three by name and three more, so none of the six is ready without being observed so.
+# With everything observed, the same is composed, and the Cluster is ready when its resources are, except for the Usage
+# of a labeled Release, which it doesn't wait for. The message counts those it waits for: three by name and three more,
+# so none of the six is ready without being observed so.
 _labeledRelease = "usage-aks-by-arbitrary-labeled-release"
 
 _observedTests = [
     _test("all-ready", _xr("default", {}), [_observed(r, "True") for r in _defaultResources], [
+        expected.cluster(_name) | {
+            status = {"(conditions[?type == 'Ready'] | [0].status)" = "True"}
+        }
+    ] + _defaultResources)
+    # No App has the label: its Usage is composed and finds no Release, which leaves it without a condition Ready.
+    _test("no-labeled-release", _xr("default", {}), [
+        _observed(r, "True") for r in _defaultResources if r.metadata.name != _labeledRelease
+    ], [
         expected.cluster(_name) | {
             status = {"(conditions[?type == 'Ready'] | [0].status)" = "True"}
         }
